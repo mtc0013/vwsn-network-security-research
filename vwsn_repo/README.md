@@ -91,6 +91,4 @@ All 5 test cases pass.
 ---
 
 ## Contact
-- Email: mohussi@yahoo.co.in
-- Mobile: +91 7674888001
-- Location: Hyderabad, Telangana, India
+On demand
