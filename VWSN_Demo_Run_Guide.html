@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VWSN Demo Run Guide — Dr. Mohammad Equebal Hussain</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap');
+
+  :root {
+    --navy:   #0B1F3A;
+    --teal:   #1B6CA8;
+    --cyan:   #17A2B8;
+    --green:  #1B6B3A;
+    --red:    #C0392B;
+    --gold:   #E67E22;
+    --white:  #FFFFFF;
+    --paper:  #F8FAFB;
+    --rule:   #E2E8F0;
+    --muted:  #64748B;
+    --ink:    #1E293B;
+    --code-bg:#1E293B;
+    --code-fg:#E2E8F0;
+    --prompt: #38BDF8;
+    --string: #86EFAC;
+    --comment:#64748B;
+    --num:    #FCA5A5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 36px 48px 32px;
+  }
+  .header-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  header p { font-size: 13px; color: rgba(255,255,255,0.55); }
+  .os-tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .os-tab {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 4px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: rgba(255,255,255,0.7);
+  }
+  .os-tab.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--white);
+  }
+
+  /* LAYOUT */
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 32px 60px; }
+
+  /* SECTION */
+  .section { margin-bottom: 44px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .step-bubble {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: var(--white);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-bubble.green  { background: var(--green); }
+  .step-bubble.gold   { background: var(--gold); }
+  .step-bubble.red    { background: var(--red); }
+  .step-bubble.navy   { background: var(--navy); }
+
+  .section h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .section-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* TERMINAL BLOCK */
+  .terminal {
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+  .terminal-bar {
+    background: #2D3748;
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot-r { background: #FC8181; }
+  .dot-y { background: #F6E05E; }
+  .dot-g { background: #68D391; }
+  .terminal-title {
+    font-size: 11px;
+    color: #A0AEC0;
+    margin-left: 6px;
+    letter-spacing: 0.04em;
+  }
+  .terminal-body {
+    padding: 18px 20px;
+    color: var(--code-fg);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .p  { color: var(--prompt); }      /* prompt $ */
+  .cmd { color: #93C5FD; }           /* commands */
+  .arg { color: #FCD34D; }           /* arguments/flags */
+  .out { color: #94A3B8; }           /* output lines */
+  .ok  { color: #86EFAC; }           /* success output */
+  .err { color: #FCA5A5; }           /* error output */
+  .cmt { color: #475569; font-style: italic; } /* # comments */
+  .hl  { color: #FDE68A; font-weight: 600; }   /* highlighted */
+
+  /* INFO BOX */
+  .info-box {
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .info-box .icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .info-box p { margin-bottom: 6px; }
+  .info-box p:last-child { margin-bottom: 0; }
+  .info-teal  { background: #EFF8FF; border: 1px solid #BFDBFE; color: #1E3A5F; }
+  .info-green { background: #F0FBF4; border: 1px solid #BBF7D0; color: #14532D; }
+  .info-amber { background: #FFFBEB; border: 1px solid #FDE68A; color: #78350F; }
+  .info-red   { background: #FEF2F0; border: 1px solid #FECACA; color: #7F1D1D; }
+
+  /* EXPECTED OUTPUT */
+  .expected {
+    background: #F0FBF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: #14532D;
+    white-space: pre-wrap;
+  }
+  .expected-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #16A34A;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* INLINE CODE */
+  code {
+    background: #E2E8F0;
+    color: #1E293B;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  /* OS NOTE */
+  .os-note {
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #9A3412;
+    margin: 10px 0;
+  }
+  .os-note strong { font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--rule); margin: 32px 0; }
+
+  /* RESULT TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  th { background: var(--navy); color: var(--white); padding: 9px 14px; text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.05em; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #F1F5F9; }
+  .pass { color: var(--green); font-weight: 700; }
+  .block-badge { background: #FEF2F0; color: var(--red); border-radius: 3px; padding: 1px 7px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .allow-badge { background: #F0FBF4; color: var(--green); border-radius: 3px; padding: 1px 7px; font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+
+  footer { border-top: 1px solid var(--rule); padding: 20px 0; font-size: 12px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Complete Demo Run Guide</div>
+  <h1>How to Run the VWSN Research Demos</h1>
+  <p>Dr. Mohammad Equebal Hussain &nbsp;·&nbsp; PhD — Network Security for VWSN in Cloud Computing &nbsp;·&nbsp; SGVU 2018–2023</p>
+  <div class="os-tabs">
+    <span class="os-tab active">Windows</span>
+    <span class="os-tab active">macOS</span>
+    <span class="os-tab active">Linux</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- PRE-REQUISITES                          -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble navy">0</div>
+      <div>
+        <h2>Pre-requisites — Install Once</h2>
+        <div class="section-sub">Everything you need before running any demo</div>
+      </div>
+    </div>
+
+    <p style="margin-bottom:12px;color:var(--muted);font-size:13.5px;">You need three things installed on your computer: Python 3, a C compiler (GCC), and Git. Check if you already have them:</p>
+
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Terminal / Command Prompt — Check versions</span></div>
+      <div class="terminal-body"><span class="p">$</span> <span class="cmd">python3 --version</span>
+<span class="ok">Python 3.10.x   ← any version 3.8 or above is fine</span>
+
+<span class="p">$</span> <span class="cmd">gcc --version</span>
+<span class="ok">gcc (Ubuntu 13.x) 13.x.x   ← any GCC is fine</span>
+
+<span class="p">$</span> <span class="cmd">git --version</span>
+<span class="ok">git version 2.43.0</span></div>
+    </div>
+
+    <div class="os-note">
+      <strong>WINDOWS:</strong> If you don't have Python → download from <strong>python.org</strong> (tick "Add to PATH"). For GCC → install <strong>MinGW-w64</strong> from <strong>winlibs.com</strong> and add <code>C:\mingw64\bin</code> to your PATH. Or use <strong>WSL</strong> (Windows Subsystem for Linux) — recommended.
+    </div>
+    <div class="os-note">
+      <strong>macOS:</strong> Install Xcode Command Line Tools: <code>xcode-select --install</code> — this gives you both gcc and git. Python: <code>brew install python3</code>
+    </div>
+
+    <p style="margin-top:14px;font-size:13.5px;color:var(--muted);">Install Python packages (one time only):</p>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Install Python dependencies</span></div>
+      <div class="terminal-body"><span class="p">$</span> <span class="cmd">pip3 install</span> <span class="arg">numpy pandas scikit-learn matplotlib seaborn scipy</span>
+<span class="out">
+Collecting numpy... Installing collected packages: numpy, pandas...
+</span><span class="ok">Successfully installed numpy-1.26.x pandas-2.x.x scikit-learn-1.3.x ✓</span></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- STEP 1: GET THE CODE                    -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble">1</div>
+      <div>
+        <h2>Get the Code onto Your Computer</h2>
+        <div class="section-sub">Two options — choose whichever suits you</div>
+      </div>
+    </div>
+
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;"><strong>Option A — Clone from GitHub</strong> (after you've pushed the repo):</p>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Clone from GitHub</span></div>
+      <div class="terminal-body"><span class="p">$</span> <span class="cmd">git clone</span> <span class="arg">https://github.com/YOUR_USERNAME/vwsn-network-security-research.git</span>
+<span class="out">Cloning into 'vwsn-network-security-research'...
+remote: Enumerating objects: 17, done.
+Receiving objects: 100% (17/17), done.</span>
+
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">vwsn-network-security-research</span></div>
+    </div>
+
+    <p style="font-size:13.5px;color:var(--muted);margin:14px 0 12px;"><strong>Option B — Extract the ZIP</strong> (from the file downloaded from Claude):</p>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Extract ZIP</span></div>
+      <div class="terminal-body"><span class="cmt"># On Windows: right-click the ZIP → "Extract All"</span>
+<span class="cmt"># On macOS / Linux:</span>
+<span class="p">$</span> <span class="cmd">unzip</span> <span class="arg">VWSN_Research_GitHub_Repo.zip</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">vwsn_repo</span></div>
+    </div>
+
+    <div class="info-box info-teal">
+      <span class="icon">📁</span>
+      <div>After this step you should be <strong>inside</strong> the <code>vwsn_repo</code> (or <code>vwsn-network-security-research</code>) folder. All commands below assume you are in this root folder. Check with <code>ls</code> (Mac/Linux) or <code>dir</code> (Windows) — you should see: <code>README.md  data/  docs/  notebooks/  src/  requirements.txt</code>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- DEMO 1: GaussianNB PPP MODEL            -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble green">2</div>
+      <div>
+        <h2>Demo 1 — Play-Pause-Play GaussianNB Model</h2>
+        <div class="section-sub">ML insect monitoring · 95.85% accuracy · correlation analysis · classifier comparison</div>
+      </div>
+    </div>
+
+    <div class="info-box info-green">
+      <span class="icon">🧠</span>
+      <div><strong>What this demo proves:</strong> The Play-Pause-Play model trains a GaussianNB classifier on VWSN agricultural sensor data and achieves 95.85% accuracy — competitive with Random Forest and SVM — while uniquely supporting incremental learning for the Pause phase. The correlation analysis directly addresses the examiner's "independence assumption" challenge.</div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Run the GaussianNB demo</span></div>
+      <div class="terminal-body"><span class="cmt"># Make sure you are in the root repo folder first</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">notebooks</span>
+<span class="p">$</span> <span class="cmd">python3</span> <span class="arg">PPP_GaussianNB_VWSN_Insect_Monitoring.py</span></div>
+    </div>
+
+    <div class="expected-label">Expected Output (key lines)</div>
+    <div class="expected">SECTION 1: LOADING VWSN AGRICULTURAL SENSOR DATASET
+Dataset shape    : (2000, 8)
+VWSN Nodes       : 20 virtual sensor nodes
+Class balance    : 35.0% positive (insect)
+
+SECTION 4: FEATURE CORRELATION ANALYSIS
+Significant correlations (|r| > 0.3):
+  humidity_pct  ↔ ir_reflectance   Pearson r=-0.510, p=1.28e-132
+  humidity_pct  ↔ soil_moisture    Pearson r=+0.500, p=5.15e-127
+
+EXAMINER DEFENCE: WHY GNB WORKS DESPITE CORRELATION
+  1. Zhang (2004) "The Optimality of Naïve Bayes" ...
+  3. VWSN deployment constraints: O(n·d), incremental learning ...
+
+SECTION 6: CLASSIFIER COMPARISON
+Model              Accuracy    ±Std      F1      AUC
+──────────────────────────────────────────────────────
+Gaussian NB          95.85%   1.03%   0.941    0.991  ← YOUR MODEL
+Random Forest        97.05%   0.69%   0.958    0.994
+SVM (RBF)            97.45%   1.04%   0.964    0.993
+
+SECTION 7: INCREMENTAL LEARNING
+  Initial accuracy (batch 1) : 94.20%
+  Final accuracy             : 95.00%
+  GNB supports partial_fit — RF and SVM do NOT ✓
+
+All outputs saved to the docs/ folder.  ✓</div>
+
+    <div class="info-box info-amber">
+      <span class="icon">📊</span>
+      <div><strong>Charts generated</strong> (saved automatically to <code>docs/</code> folder):
+        <ul style="margin-top:6px;padding-left:18px;font-size:13px;">
+          <li><code>01_feature_distributions.png</code> — sensor feature histograms by class</li>
+          <li><code>02_feature_correlation.png</code> — Pearson + Spearman heatmaps</li>
+          <li><code>03_classifier_comparison.png</code> — GNB vs RF vs SVM (accuracy, F1, ROC)</li>
+          <li><code>04_incremental_learning.png</code> — PPP Pause phase learning curve</li>
+          <li><code>05_gnb_final_metrics.png</code> — confusion matrix + all metrics</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-box info-teal">
+      <span class="icon">💬</span>
+      <div><strong>In your interview, say:</strong> <em>"I can show you the live Python demo — it runs in under 10 seconds, produces the correlation matrix, trains the GNB, and compares it against Random Forest and SVM with 10-fold cross-validation. The code is on my GitHub."</em></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- DEMO 2: RACE ENGINE (C)                 -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble gold">3</div>
+      <div>
+        <h2>Demo 2 — RACE Engine (Aho-Corasick in C)</h2>
+        <div class="section-sub">Real-time IoT payload inspection · multi-pattern string matching · benchmark</div>
+      </div>
+    </div>
+
+    <div class="info-box info-green">
+      <span class="icon">⚡</span>
+      <div><strong>What this demo proves:</strong> The RACE (Real-time Aho-Corasick Engine) scans IoT/VWSN sensor payloads for threat signatures in a single pass — O(|T|+z) regardless of how many patterns are loaded. Demonstrates IoT command injection detection and DLP pattern matching.</div>
+    </div>
+
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px;"><strong>Step 1 — Compile the C code</strong> (do this once):</p>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Compile RACE engine</span></div>
+      <div class="terminal-body"><span class="cmt"># Go back to root first, then into the engine folder</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">../src/race_engine</span>
+
+<span class="cmt"># Option A: use Make (recommended)</span>
+<span class="p">$</span> <span class="cmd">make</span>
+<span class="ok">gcc -O2 -Wall -Wextra -o race_engine race_engine.c  ✓
+gcc -O2 -Wall -Wextra -o bench bench.c              ✓</span>
+
+<span class="cmt"># Option B: compile manually (if make is not available)</span>
+<span class="p">$</span> <span class="cmd">gcc</span> <span class="arg">-O2 -o race_engine race_engine.c</span>
+<span class="ok">  (no output = success)</span>
+
+<span class="cmt"># Windows (MinGW):</span>
+<span class="p">$</span> <span class="cmd">gcc</span> <span class="arg">-O2 -o race_engine.exe race_engine.c</span></div>
+    </div>
+
+    <p style="font-size:13.5px;color:var(--muted);margin:14px 0 10px;"><strong>Step 2 — Run the demo</strong>:</p>
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Run RACE engine</span></div>
+      <div class="terminal-body"><span class="cmt"># Linux / macOS</span>
+<span class="p">$</span> <span class="cmd">./race_engine</span>
+
+<span class="cmt"># Windows</span>
+<span class="p">$</span> <span class="cmd">race_engine.exe</span></div>
+    </div>
+
+    <div class="expected-label">Expected Output</div>
+    <div class="expected">============================================================
+ RACE — Real-time Aho-Corasick Engine for IoT/VWSN Security
+============================================================
+
+─── Demo 1: IoT Command Injection Detection ─────────────
+Threats detected: 5
+  [pos  47] Pattern matched: "wget http"
+  [pos  84] Pattern matched: "chmod 777"
+  [pos 127] Pattern matched: "UNION SELECT"
+  [pos 152] Pattern matched: "DROP TABLE"
+  [pos 180] Pattern matched: "&lt;script&gt;"
+
+─── Demo 3: DLP — Sensitive Data Pattern Detection ──────
+Sensitive data indicators detected: 4
+  → "Authorization:"
+  → "password"
+  → "credit card"
+  → "CVV"
+
+ RACE Engine: O(|T| + z) search | Single-pass streaming
+ Suitable for: MQTT/CoAP payload inspection in VWSN clouds</div>
+
+    <div class="info-box info-amber">
+      <span class="icon">🔧</span>
+      <div><strong>If you get a "permission denied" error</strong> on Linux/macOS, run:
+      <div class="terminal" style="margin-top:8px;"><div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div><div class="terminal-body"><span class="p">$</span> <span class="cmd">chmod</span> <span class="arg">+x race_engine</span>
+<span class="p">$</span> <span class="cmd">./race_engine</span></div></div>
+      </div>
+    </div>
+
+    <div class="info-box info-teal">
+      <span class="icon">💬</span>
+      <div><strong>In your interview, say:</strong> <em>"The RACE engine scans any MQTT or CoAP sensor payload against a dictionary of threat signatures in a single pass — the complexity is O(n) in text length, independent of how many patterns I'm checking. This is directly from my SMART GENCON 2021 IEEE publication."</em></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- DEMO 3: DLP ENGINE                      -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble red">4</div>
+      <div>
+        <h2>Demo 3 — DLP Engine (Data Loss Prevention)</h2>
+        <div class="section-sub">Regex + confidence scoring · Luhn validation · 5 test cases</div>
+      </div>
+    </div>
+
+    <div class="info-box info-green">
+      <span class="icon">🔒</span>
+      <div><strong>What this demo proves:</strong> The DLP engine scans VWSN cloud payloads for sensitive data (credit cards, API keys, passwords, RSA private keys) using regex + proximity keyword scoring. Stops scanning the moment the confidence threshold is reached — reproducing the "12 steps vs 26 steps" result from the Springer book chapter.</div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">Run DLP Engine</span></div>
+      <div class="terminal-body"><span class="cmt"># From the root repo folder:</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">src/dlp_demo</span>
+<span class="p">$</span> <span class="cmd">python3</span> <span class="arg">dlp_engine.py</span></div>
+    </div>
+
+    <div class="expected-label">Expected Output — All 5 Tests Pass</div>
+    <div class="expected">Test 1: Valid Credit Card (VISA) — should BLOCK
+  [DLP] Threshold reached (8 ≥ 5) — stopping scan (step 4)
+  Verdict     : BLOCK — Sensitive Data Detected
+  • Credit Card Number: '4111-1111-1111-1111' (score=8) [proximity: 'VISA']
+  Expected: BLOCK  →  ✓ PASS
+
+Test 2: Random 16-digit (non-Luhn) — should ALLOW
+  Verdict     : ALLOW — No Policy Violation   ✓ PASS
+
+Test 3: Password + API Key — should BLOCK
+  Verdict     : BLOCK — Sensitive Data Detected
+  • Password / Secret: 'password=Secr3t!Pass' (score=8)
+  Expected: BLOCK  →  ✓ PASS
+
+Test 4: Normal VWSN sensor payload — should ALLOW
+  Verdict     : ALLOW — No Policy Violation   ✓ PASS
+
+Test 5: Private RSA Key Leak — should BLOCK immediately
+  Verdict     : BLOCK — Sensitive Data Detected   ✓ PASS
+
+  All tests : ✓ ALL PASSED</div>
+
+    <table>
+      <thead>
+        <tr><th>Test</th><th>Payload Type</th><th>Expected</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>VISA credit card (valid Luhn)</td><td><span class="block-badge">BLOCK</span></td><td class="pass">✓ PASS</td></tr>
+        <tr><td>2</td><td>Random 16-digit (fails Luhn)</td><td><span class="allow-badge">ALLOW</span></td><td class="pass">✓ PASS</td></tr>
+        <tr><td>3</td><td>Password + Bearer token</td><td><span class="block-badge">BLOCK</span></td><td class="pass">✓ PASS</td></tr>
+        <tr><td>4</td><td>Normal VWSN sensor reading</td><td><span class="allow-badge">ALLOW</span></td><td class="pass">✓ PASS</td></tr>
+        <tr><td>5</td><td>RSA private key header</td><td><span class="block-badge">BLOCK</span></td><td class="pass">✓ PASS</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box info-teal">
+      <span class="icon">💬</span>
+      <div><strong>In your interview, say:</strong> <em>"Notice how the DLP engine stopped at step 4 for the credit card — because the confidence score exceeded the threshold. This is exactly the early-termination behaviour described in our Springer book chapter. The Luhn check prevents false positives from random 16-digit numbers like serial numbers or part numbers."</em></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- QUICK REFERENCE                         -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble navy">★</div>
+      <div>
+        <h2>Quick Reference — All Commands at a Glance</h2>
+        <div class="section-sub">Copy-paste ready from the root repo folder</div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="terminal-title">All demos — quick run</span></div>
+      <div class="terminal-body"><span class="cmt">## 0. Install Python packages (once)</span>
+<span class="p">$</span> <span class="cmd">pip3 install</span> <span class="arg">numpy pandas scikit-learn matplotlib seaborn scipy</span>
+
+<span class="cmt">## 1. GaussianNB Play-Pause-Play Model</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">notebooks</span>
+<span class="p">$</span> <span class="cmd">python3</span> <span class="arg">PPP_GaussianNB_VWSN_Insect_Monitoring.py</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">..</span>
+
+<span class="cmt">## 2. RACE Engine — compile and run</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">src/race_engine</span>
+<span class="p">$</span> <span class="cmd">gcc</span> <span class="arg">-O2 -o race_engine race_engine.c</span>
+<span class="p">$</span> <span class="cmd">./race_engine</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">../..</span>
+
+<span class="cmt">## 3. DLP Engine</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">src/dlp_demo</span>
+<span class="p">$</span> <span class="cmd">python3</span> <span class="arg">dlp_engine.py</span>
+<span class="p">$</span> <span class="cmd">cd</span> <span class="arg">../..</span>
+
+<span class="cmt">## 4. View charts (open in file explorer)</span>
+<span class="p">$</span> <span class="cmd">ls</span> <span class="arg">docs/</span>
+<span class="out">01_feature_distributions.png   03_classifier_comparison.png
+02_feature_correlation.png     04_incremental_learning.png
+05_gnb_final_metrics.png       06_race_complexity_benchmark.png
+FIVE_TIER_SECURITY_MODEL.md    SDN_CSS_vs_ODL_vs_ONOS_Comparison.md</span></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- TROUBLESHOOTING                         -->
+  <!-- ═══════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="step-bubble red">!</div>
+      <div>
+        <h2>Troubleshooting Common Errors</h2>
+        <div class="section-sub">If something doesn't work — check here first</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Error Message</th><th>Fix</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ModuleNotFoundError: No module named 'sklearn'</code></td>
+          <td>Run: <code>pip3 install scikit-learn</code></td>
+        </tr>
+        <tr>
+          <td><code>ModuleNotFoundError: No module named 'seaborn'</code></td>
+          <td>Run: <code>pip3 install seaborn</code></td>
+        </tr>
+        <tr>
+          <td><code>FileNotFoundError: ../data/vwsn_agricultural_sensor_data.csv</code></td>
+          <td>You must run the script from inside the <code>notebooks/</code> folder: <code>cd notebooks</code> then <code>python3 PPP_GaussianNB...</code></td>
+        </tr>
+        <tr>
+          <td><code>gcc: command not found</code></td>
+          <td><strong>Linux:</strong> <code>sudo apt install gcc</code> &nbsp;|&nbsp; <strong>macOS:</strong> <code>xcode-select --install</code> &nbsp;|&nbsp; <strong>Windows:</strong> Install MinGW or use WSL</td>
+        </tr>
+        <tr>
+          <td><code>permission denied: ./race_engine</code></td>
+          <td>Run: <code>chmod +x race_engine</code> then <code>./race_engine</code></td>
+        </tr>
+        <tr>
+          <td><code>python3: command not found</code></td>
+          <td>Try <code>python</code> instead of <code>python3</code> on Windows</td>
+        </tr>
+        <tr>
+          <td>Charts not appearing / blank screen</td>
+          <td>Charts are saved to the <code>docs/</code> folder as PNG files — open them directly in your file explorer. They don't pop up in a window.</td>
+        </tr>
+        <tr>
+          <td><code>make: command not found</code></td>
+          <td>Use the manual compile: <code>gcc -O2 -o race_engine race_engine.c</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    VWSN Research Demo Guide &nbsp;·&nbsp; Dr. Mohammad Equebal Hussain &nbsp;·&nbsp; mohussi@yahoo.co.in &nbsp;·&nbsp; For personal interview use
+  </footer>
+
+</div>
+</body>
+</html>
